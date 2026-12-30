@@ -1,0 +1,25 @@
+{
+  "name": "SurfCast SoCal",
+  "short_name": "SurfCast",
+  "description": "Southern California surf fishing forecast with calibrated 5-tier coastal scoring, NOAA tides, and species profiles.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
