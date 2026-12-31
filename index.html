@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
-    tailwind.config = {
+    if (typeof tailwind !== 'undefined') tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -354,6 +354,55 @@
       touch-action: none;
       cursor: crosshair;
     }
+
+    /* Option B: 3-Tab Material 3 Navigation Bar */
+    .m3-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 50px;
+      color: var(--app-muted);
+      transition: color 0.16s ease;
+    }
+    .m3-tab-pill {
+      width: 60px;
+      height: 30px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .m3-tab-btn.active {
+      color: var(--app-accent);
+    }
+    .m3-tab-btn.active .m3-tab-pill {
+      background: rgba(46, 124, 246, 0.16);
+      color: var(--app-accent);
+    }
+    .m3-tab-btn.active .m3-tab-label {
+      font-weight: 600;
+    }
+    .m3-quick-pill {
+      background: rgba(46, 124, 246, 0.15);
+      color: var(--app-accent);
+    }
+    .m3-sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .m3-sheet-overlay.hidden {
+      display: none;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -386,242 +435,372 @@
     <!-- ==================== MAIN DASHBOARD ==================== -->
     <main id="dashboardMain" class="hidden space-y-4">
 
-      <!-- Material 3 / One UI Large App Header -->
-      <header class="flex items-end justify-between gap-3 px-1 pt-2">
-        <div>
-          <h1 class="text-[32px] font-semibold tracking-tight leading-none t-text">SurfCast</h1>
-          <p id="headerDateSub" class="mt-1.5 text-[13px] font-normal t-muted">Today</p>
-        </div>
-        <div class="inline-flex items-center gap-1.5 rounded-full t-card px-3 py-1.5 text-[11px] font-medium t-muted">
-          <span id="syncDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
-          <span id="syncText">Syncing...</span>
-        </div>
-      </header>
-
-      <!-- 0. TARGET SPECIES SELECTOR + LURE / BAIT MODE BAR -->
-      <section aria-label="Target Species and Technique" class="t-card px-3 py-2.5">
-        <div class="flex items-center gap-2.5">
-          <div id="speciesRibbon" class="h-scroller flex-1 items-center gap-1.5 min-w-0"></div>
-          <div
-            id="modeToggleGroup"
-            role="group"
-            aria-label="Fishing Technique"
-            class="shrink-0 inline-flex items-center m3-seg-wrap text-[12px] font-medium"
-          >
-            <button
-              id="modeLureBtn"
-              type="button"
-              data-tech-mode="lure"
-              class="min-h-[36px] px-3 py-1.5 transition"
-            >Lure</button>
-            <button
-              id="modeBaitBtn"
-              type="button"
-              data-tech-mode="bait"
-              class="min-h-[36px] px-3 py-1.5 transition"
-            >Bait</button>
+      <!-- TAB 1: OUTLOOK (SHORT HOME SCREEN) -->
+      <div id="tabViewOutlook" class="space-y-3.5">
+        <!-- Material 3 / One UI Large App Header -->
+        <header class="flex items-end justify-between gap-3 px-1 pt-2">
+          <div>
+            <h1 class="text-[32px] font-semibold tracking-tight leading-none t-text">SurfCast</h1>
+            <p id="headerDateSub" class="mt-1.5 text-[13px] font-normal t-muted">Today</p>
           </div>
-        </div>
-      </section>
-
-      <!-- 1. 7-DAY ALL-LOCATIONS OUTLOOK (Synchronized Date Header + Stacked Spot Cards with Background Swell Wave & 3-Part Day Bars) -->
-      <section aria-label="7-Day Outlook Comparison">
-        <div class="matrix-scroll" id="matrixScrollContainer">
-          <div id="surflineOutlookWrapper" class="min-w-max space-y-2.5">
-            <!-- Synchronized 7-day date row + location cards injected here -->
+          <div class="inline-flex items-center gap-1.5 rounded-full t-card px-3 py-1.5 text-[11px] font-medium t-muted">
+            <span id="syncDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span id="syncText">Syncing...</span>
           </div>
-        </div>
-      </section>
+        </header>
 
-      <!-- 2. LOCATION RIBBON (Below 7-Day Outlook) -->
-      <nav aria-label="Locations">
-        <div id="locationScroller" class="h-scroller gap-2 pb-0.5"></div>
-      </nav>
-
-      <!-- 3. FOCUSED LOCATION OUTLOOK & EXPANDABLE ACTIVE DAYLIGHT DETAILS -->
-      <section aria-label="Focused Location Outlook" class="t-card p-4 space-y-3.5">
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 id="focusedSpotTitle" class="truncate text-[18px] font-semibold t-text">
-                Balboa Pier
-              </h2>
-              <span id="focusedDayBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
-                Great
-              </span>
-              <span id="focusedProfileBadge" class="shrink-0 rounded-full t-subcard px-2.5 py-0.5 text-[11px] font-medium t-muted">
-                General • Bait
-              </span>
-            </div>
-            <p id="focusedDayLabel" class="mt-1 text-[12px] t-muted">
-              Today
-            </p>
-          </div>
-
+        <!-- Compact Fishing Type / Conditions Pill (Starts in General Conditions) -->
+        <div class="flex items-center justify-between gap-2 px-0.5">
           <button
-            id="toggleDetailsBtn"
+            id="openFishingTypeSheetBtn"
             type="button"
-            aria-expanded="true"
-            class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full t-subcard px-3.5 py-2 text-[12px] font-medium t-sky transition active:opacity-80"
+            class="m3-quick-pill inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition active:opacity-80"
           >
-            <span id="toggleDetailsText">Hide details</span>
-            <svg id="toggleDetailsChevron" class="h-4 w-4 t-sky transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <span id="activeFishingTypeLabel">General Conditions</span>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <span class="text-[11px] t-muted">Tap any beach or day</span>
+        </div>
+
+        <!-- 1. 7-DAY ALL-LOCATIONS OUTLOOK (Synchronized Date Header + Stacked Spot Cards with Background Swell Wave & 3-Part Day Bars) -->
+        <section aria-label="7-Day Outlook Comparison">
+          <div class="matrix-scroll" id="matrixScrollContainer">
+            <div id="surflineOutlookWrapper" class="min-w-max space-y-2.5">
+              <!-- Synchronized 7-day date row + location cards injected here -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: DETAILS (FULL SINGLE-SPOT BREAKDOWN & TIDE CURVE) -->
+      <div id="tabViewDetails" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between gap-2 px-1 pt-2">
+          <h2 class="text-[24px] font-semibold tracking-tight leading-none t-text">Details</h2>
+          <button
+            id="detailsFishingTypeBtn"
+            type="button"
+            class="m3-quick-pill inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition active:opacity-80"
+          >
+            <span id="detailsFishingTypeLabel">General Conditions</span>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
         </div>
 
-        <!-- Focused Location 7-Day Traffic Light Strip -->
-        <div id="focusedDayStrip" class="h-scroller gap-2 pb-0.5"></div>
+        <!-- Location Switcher Pills -->
+        <nav aria-label="Locations">
+          <div id="locationScroller" class="h-scroller gap-2 pb-0.5"></div>
+        </nav>
 
-        <!-- EXPANDABLE PANEL: 3-Period Breakdown + Active Daylight Conditions + Tide Curve + Hourly -->
-        <div id="expandableDetailsPanel" class="space-y-4 pt-3 border-t t-border">
-
-          <!-- Interactive 3-Period Stoplight & Formula Breakdown -->
-          <div id="scoreBreakdownContainer"></div>
-
-          <!-- Active Daylight Conditions Grid -->
-          <div>
-            <div class="mb-2.5 flex items-center justify-between">
-              <span class="text-[14px] font-semibold t-text">
-                Active Daylight Conditions
-              </span>
-              <span id="activeWindowSunsetTag" class="text-[12px] font-medium t-muted">
-                Sunset --
-              </span>
+        <!-- Focused Location Outlook & Active Daylight Details -->
+        <section aria-label="Focused Location Outlook" class="t-card p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="focusedSpotTitle" class="truncate text-[18px] font-semibold t-text">
+                  Balboa Pier
+                </h2>
+                <span id="focusedDayBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                  Great
+                </span>
+                <span id="focusedProfileBadge" class="shrink-0 rounded-full t-subcard px-2.5 py-0.5 text-[11px] font-medium t-muted">
+                  General • Bait
+                </span>
+              </div>
+              <p id="focusedDayLabel" class="mt-1 text-[12px] t-muted">
+                Today
+              </p>
             </div>
-            <div id="conditionsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+
+            <button
+              id="toggleDetailsBtn"
+              type="button"
+              aria-expanded="true"
+              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full t-subcard px-3.5 py-2 text-[12px] font-medium t-sky transition active:opacity-80"
+            >
+              <span id="toggleDetailsText">Hide details</span>
+              <svg id="toggleDetailsChevron" class="h-4 w-4 t-sky transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
           </div>
 
-          <!-- Interactive SVG Tide Curve -->
-          <div class="t-subcard p-3.5">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <span class="text-[14px] font-semibold t-text">Tide Curve</span>
-              <div id="tideScrubReadout" class="rounded-full t-card px-3 py-1 text-right">
-                <span class="text-[12px] font-semibold t-sky">-- ft</span>
+          <!-- Focused Location 7-Day Score Strip -->
+          <div id="focusedDayStrip" class="h-scroller gap-2 pb-0.5"></div>
+
+          <!-- EXPANDABLE PANEL: 3-Period Breakdown + Active Daylight Conditions + Tide Curve + Hourly -->
+          <div id="expandableDetailsPanel" class="space-y-4 pt-3 border-t t-border">
+
+            <!-- Interactive 3-Period Stoplight & Formula Breakdown -->
+            <div id="scoreBreakdownContainer"></div>
+
+            <!-- Active Daylight Conditions Grid -->
+            <div>
+              <div class="mb-2.5 flex items-center justify-between">
+                <span class="text-[14px] font-semibold t-text">
+                  Active Daylight Conditions
+                </span>
+                <span id="activeWindowSunsetTag" class="text-[12px] font-medium t-muted">
+                  Sunset --
+                </span>
+              </div>
+              <div id="conditionsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+            </div>
+
+            <!-- Interactive SVG Tide Curve -->
+            <div class="t-subcard p-3.5">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-[14px] font-semibold t-text">Tide Curve</span>
+                <div id="tideScrubReadout" class="rounded-full t-card px-3 py-1 text-right">
+                  <span class="text-[12px] font-semibold t-sky">-- ft</span>
+                </div>
+              </div>
+
+              <div class="mb-2.5 flex flex-wrap items-center gap-3 text-[11px] t-muted">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-2.5 w-2.5 rounded-sm bg-emerald-500/35"></span>
+                  <span>Active Daylight</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-2.5 w-2.5 rounded-sm bg-amber-400/40"></span>
+                  <span>Best Window (±2h)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-2.5 w-0.5 border-l border-dashed border-amber-400"></span>
+                  <span>Rise / Set</span>
+                </span>
+                <span id="nowLegendItem" class="hidden inline-flex items-center gap-1.5">
+                  <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+                  <span>Now</span>
+                </span>
+              </div>
+
+              <div class="relative w-full overflow-hidden rounded-xl">
+                <svg id="tideChartSvg" viewBox="0 0 680 205" class="h-44 w-full sm:h-52" preserveAspectRatio="none"></svg>
               </div>
             </div>
 
-            <div class="mb-2.5 flex flex-wrap items-center gap-3 text-[11px] t-muted">
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-sm bg-emerald-500/35"></span>
-                <span>Active Daylight</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-sm bg-amber-400/40"></span>
-                <span>Best Window (±2h)</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-0.5 border-l border-dashed border-amber-400"></span>
-                <span>Rise / Set</span>
-              </span>
-              <span id="nowLegendItem" class="hidden inline-flex items-center gap-1.5">
-                <span class="h-2 w-2 rounded-full bg-rose-500"></span>
-                <span>Now</span>
-              </span>
+            <!-- Hourly Active Daylight Breakdown -->
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-[14px] font-semibold t-text">
+                  Hourly Daylight
+                </span>
+                <span id="hourlyCountLabel" class="text-[12px] t-muted"></span>
+              </div>
+              <div id="hourlyScroller" class="h-scroller gap-2 pb-0.5"></div>
             </div>
 
-            <div class="relative w-full overflow-hidden rounded-xl">
-              <svg id="tideChartSvg" viewBox="0 0 680 205" class="h-44 w-full sm:h-52" preserveAspectRatio="none"></svg>
-            </div>
           </div>
+        </section>
+      </div>
 
-          <!-- Hourly Active Daylight Breakdown -->
-          <div>
-            <div class="mb-2 flex items-center justify-between">
-              <span class="text-[14px] font-semibold t-text">
-                Hourly Daylight
-              </span>
-              <span id="hourlyCountLabel" class="text-[12px] t-muted"></span>
-            </div>
-            <div id="hourlyScroller" class="h-scroller gap-2 pb-0.5"></div>
-          </div>
-
+      <!-- TAB 3: SETUP (LOCATIONS, APPEARANCE, RULES & OTA UPDATES) -->
+      <div id="tabViewSetup" class="hidden space-y-3.5">
+        <div class="px-1 pt-2">
+          <h2 class="text-[24px] font-semibold tracking-tight leading-none t-text">Setup</h2>
+          <p class="mt-1 text-[12px] t-muted">Locations, theme, fishing type, and app updates</p>
         </div>
-      </section>
+
+        <!-- Saved Locations Card -->
+        <section class="t-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-[16px] font-semibold t-text">Saved Locations</h3>
+              <p id="setupSpotsSummary" class="text-[12px] t-muted">Manage, add, or reorder your beaches</p>
+            </div>
+            <button
+              id="editSpotsBtn"
+              type="button"
+              class="m3-quick-pill min-h-[44px] rounded-full px-4 py-2 text-[13px] font-semibold transition active:opacity-80"
+            >
+              Manage
+            </button>
+          </div>
+          <div id="setupSpotsPreviewList" class="flex flex-wrap gap-1.5"></div>
+        </section>
+
+        <!-- Appearance & Theme Card -->
+        <section class="t-card p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-[16px] font-semibold t-text">Appearance &amp; Updates</h3>
+              <p class="text-[12px] t-muted">Dark/Light theme, custom color wheel, and OTA sync</p>
+            </div>
+            <button
+              id="settingsBtn"
+              type="button"
+              class="m3-quick-pill min-h-[44px] rounded-full px-4 py-2 text-[13px] font-semibold transition active:opacity-80"
+            >
+              Open
+            </button>
+          </div>
+        </section>
+
+        <!-- Collapsible 5-Tier Rules & Species Formula Card -->
+        <section class="t-card p-4 space-y-3">
+          <button
+            id="rulesToggleBtn"
+            type="button"
+            class="flex w-full min-h-[40px] items-center justify-between text-left"
+          >
+            <div>
+              <h3 class="text-[16px] font-semibold t-text">Scoring Rules &amp; Tiers</h3>
+              <p class="text-[12px] t-muted">How the 0–100 coastal score is calculated</p>
+            </div>
+            <span id="rulesToggleLabel" class="text-[13px] font-semibold t-sky">Show</span>
+          </button>
+
+          <div id="rulesDrawer" class="hidden pt-2 border-t t-border text-[12px] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-[13px] font-semibold t-text">5-Tier Coastal Fishing Score (0–100)</span>
+              <span class="text-[11px] t-muted">Base + Tide + Sky + Species − Wind − Swell − Period</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              <div class="rounded-2xl p-2.5 tier-great">
+                <div class="text-[12px] font-semibold">88–100 • Great</div>
+                <div class="mt-0.5 text-[11px] t-text opacity-90">Prime bite window</div>
+              </div>
+              <div class="rounded-2xl p-2.5 tier-good">
+                <div class="text-[12px] font-semibold">82–87 • Good</div>
+                <div class="mt-0.5 text-[11px] t-text opacity-90">Strong coastal setup</div>
+              </div>
+              <div class="rounded-2xl p-2.5 tier-average">
+                <div class="text-[12px] font-semibold">78–81 • Avg</div>
+                <div class="mt-0.5 text-[11px] t-text opacity-90">Fishable, target windows</div>
+              </div>
+              <div class="rounded-2xl p-2.5 tier-below">
+                <div class="text-[12px] font-semibold">71–77 • Below Avg</div>
+                <div class="mt-0.5 text-[11px] t-text opacity-90">Wind or swell drag</div>
+              </div>
+              <div class="rounded-2xl p-2.5 tier-rough col-span-2 sm:col-span-1">
+                <div class="text-[12px] font-semibold">0–70 • Rough</div>
+                <div class="mt-0.5 text-[11px] t-text opacity-90">Tough surf or storms (cap 52)</div>
+              </div>
+            </div>
+            <div class="t-subcard p-3 text-[11px] t-muted leading-relaxed">
+              <strong class="font-semibold t-text">Calibrated Coastal Weights:</strong>
+              Base (<strong class="font-semibold t-text">58</strong> Ocean / <strong class="font-semibold t-text">55</strong> Gulf) •
+              Tide Type (General/Bait: High +20 / Mid +15 / Low +10; Lure/Halibut/Corbina: Low +20 / Mid +16 / High +12) +
+              Tide Timing (0 if &gt;2h pre-sunrise, +15 dawn/dusk, +12 late afternoon, +9 mid-day, +10 other) •
+              Sky (+2 overcast/fog, +1 drizzle/snow, 0 sunny, −9/−12 light rain, −16 heavy rain, −30 storm &amp; cap 52) •
+              Wind (Ocean: 0 ≤2 mph linear to −20 at 16+ mph; Gulf: 0 / −2 / −6) •
+              Swell (0 &lt;4.5 ft, −4 to −31 at 9+ ft) •
+              Period (0 &lt;10s, −3 at 10–13.9s, −5 at ≥14s). Pressure &amp; Moon displayed for context.
+            </div>
+            <div id="rulesSpeciesNote" class="t-subcard p-3 text-[11px] t-muted leading-relaxed"></div>
+          </div>
+        </section>
+      </div>
 
     </main>
 
-    <!-- Collapsible 5-Tier Rules & Species Formula Legend -->
-    <section id="rulesDrawer" class="hidden mt-4 t-card p-4 text-[12px] space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-1">
-        <span class="text-[14px] font-semibold t-text">5-Tier Coastal Fishing Score (0–100)</span>
-        <span class="text-[11px] t-muted">Base + Tide + Sky + Species − Wind − Swell − Period</span>
-      </div>
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <div class="rounded-2xl p-2.5 tier-great">
-          <div class="text-[12px] font-semibold">88–100 • Great</div>
-          <div class="mt-0.5 text-[11px] t-text opacity-90">Prime bite window</div>
-        </div>
-        <div class="rounded-2xl p-2.5 tier-good">
-          <div class="text-[12px] font-semibold">82–87 • Good</div>
-          <div class="mt-0.5 text-[11px] t-text opacity-90">Strong coastal setup</div>
-        </div>
-        <div class="rounded-2xl p-2.5 tier-average">
-          <div class="text-[12px] font-semibold">78–81 • Avg</div>
-          <div class="mt-0.5 text-[11px] t-text opacity-90">Fishable, target windows</div>
-        </div>
-        <div class="rounded-2xl p-2.5 tier-below">
-          <div class="text-[12px] font-semibold">71–77 • Below Avg</div>
-          <div class="mt-0.5 text-[11px] t-text opacity-90">Wind or swell drag</div>
-        </div>
-        <div class="rounded-2xl p-2.5 tier-rough col-span-2 sm:col-span-1">
-          <div class="text-[12px] font-semibold">0–70 • Rough</div>
-          <div class="mt-0.5 text-[11px] t-text opacity-90">Tough surf or storms (cap 52)</div>
-        </div>
-      </div>
-      <div class="t-subcard p-3 text-[11px] t-muted leading-relaxed">
-        <strong class="font-semibold t-text">Calibrated Coastal Weights:</strong>
-        Base (<strong class="font-semibold t-text">58</strong> Ocean / <strong class="font-semibold t-text">55</strong> Gulf) •
-        Tide Type (General/Bait: High +20 / Mid +15 / Low +10; Lure/Halibut/Corbina: Low +20 / Mid +16 / High +12) +
-        Tide Timing (0 if &gt;2h pre-sunrise, +15 dawn/dusk, +12 late afternoon, +9 mid-day, +10 other) •
-        Sky (+2 overcast/fog, +1 drizzle/snow, 0 sunny, −9/−12 light rain, −16 heavy rain, −30 storm &amp; cap 52) •
-        Wind (Ocean: 0 ≤2 mph linear to −20 at 16+ mph; Gulf: 0 / −2 / −6) •
-        Swell (0 &lt;4.5 ft, −4 to −31 at 9+ ft) •
-        Period (0 &lt;10s, −3 at 10–13.9s, −5 at ≥14s). Pressure &amp; Moon displayed for context.
-      </div>
-      <div id="rulesSpeciesNote" class="t-subcard p-3 text-[11px] t-muted leading-relaxed"></div>
-    </section>
-
-    <!-- Fixed Material 3 Bottom Action Bar -->
-    <nav aria-label="App Actions" class="m3-bottom-bar">
-      <div class="mx-auto flex max-w-5xl items-center justify-around px-3 py-1.5">
-        <button
-          id="rulesToggleBtn"
-          type="button"
-          class="m3-nav-btn inline-flex flex-1 items-center justify-center gap-1.5 px-3"
-        >
-          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-          <span>Rules</span>
+    <!-- Fixed Material 3 Bottom Navigation Bar (Option B: Outlook, Details, Setup) -->
+    <nav aria-label="Main Navigation" class="m3-bottom-bar">
+      <div class="mx-auto grid max-w-lg grid-cols-3 px-2 py-1">
+        <button id="navTabOutlook" type="button" data-main-tab="outlook" class="m3-tab-btn active">
+          <span class="m3-tab-pill">
+            <svg class="h-[20px] w-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <line x1="9" y1="10" x2="9" y2="20"></line>
+            </svg>
+          </span>
+          <span class="m3-tab-label text-[11px] font-medium">Outlook</span>
         </button>
-        <button
-          id="settingsBtn"
-          type="button"
-          class="m3-nav-btn inline-flex flex-1 items-center justify-center gap-1.5 px-3"
-        >
-          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span>Settings</span>
+        <button id="navTabDetails" type="button" data-main-tab="details" class="m3-tab-btn">
+          <span class="m3-tab-pill">
+            <svg class="h-[20px] w-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+              <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+              <path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+            </svg>
+          </span>
+          <span class="m3-tab-label text-[11px] font-medium">Details</span>
         </button>
-        <button
-          id="editSpotsBtn"
-          type="button"
-          class="m3-nav-btn inline-flex flex-1 items-center justify-center gap-1.5 px-3"
-        >
-          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          <span>Locations</span>
+        <button id="navTabSetup" type="button" data-main-tab="setup" class="m3-tab-btn">
+          <span class="m3-tab-pill">
+            <svg class="h-[20px] w-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span class="m3-tab-label text-[11px] font-medium">Setup</span>
         </button>
       </div>
     </nav>
+  </div>
+
+  <!-- ==================== QUICK SPECIFICS BOTTOM SHEET (STAYS ON OUTLOOK) ==================== -->
+  <div
+    id="quickSpecModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quickSpecTitle"
+    class="m3-sheet-overlay hidden"
+  >
+    <div id="quickSpecSheetContent" class="m3-sheet flex max-h-[86vh] w-full max-w-lg flex-col overflow-hidden t-card-solid">
+      <div class="m3-sheet-handle" aria-hidden="true"></div>
+      <div id="quickSpecBody" class="flex-1 overflow-y-auto px-5 pb-6 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FISHING TYPE & SPECIES BOTTOM SHEET ==================== -->
+  <div
+    id="fishingTypeModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="fishingTypeTitle"
+    class="m3-sheet-overlay hidden"
+  >
+    <div class="m3-sheet flex max-h-[84vh] w-full max-w-lg flex-col overflow-hidden t-card-solid">
+      <div class="m3-sheet-handle" aria-hidden="true"></div>
+      <div class="flex items-center justify-between border-b t-border px-5 py-3">
+        <div>
+          <h2 id="fishingTypeTitle" class="text-[18px] font-semibold t-text">Fishing Type &amp; Species</h2>
+          <p class="text-[11px] t-muted">Starts in General conditions; pick any species or gear below</p>
+        </div>
+        <button
+          id="closeFishingTypeModalBtn"
+          type="button"
+          class="inline-flex min-h-[40px] items-center justify-center rounded-full t-subcard px-4 text-[13px] font-semibold t-sky active:opacity-80"
+        >
+          Done
+        </button>
+      </div>
+      <div class="flex-1 space-y-4 overflow-y-auto p-5">
+        <div>
+          <div class="mb-2 text-[12px] font-medium t-muted">Technique</div>
+          <div
+            id="modeToggleGroup"
+            role="group"
+            aria-label="Fishing Technique"
+            class="grid grid-cols-2 gap-1.5 m3-seg-wrap p-1 text-[13px] font-medium"
+          >
+            <button
+              id="modeLureBtn"
+              type="button"
+              data-tech-mode="lure"
+              class="min-h-[44px] rounded-full px-3 py-2 transition"
+            >Lure</button>
+            <button
+              id="modeBaitBtn"
+              type="button"
+              data-tech-mode="bait"
+              class="min-h-[44px] rounded-full px-3 py-2 transition"
+            >Bait</button>
+          </div>
+        </div>
+        <div>
+          <div class="mb-2 text-[12px] font-medium t-muted">Target Species</div>
+          <div id="speciesRibbon" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div id="fishingTypeSummaryCard" class="t-subcard p-3 text-[12px] t-muted leading-relaxed"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== SETTINGS MODAL (LIGHT MODE & FULL COLOR WHEEL) ==================== -->
@@ -1213,13 +1392,15 @@
 
       const initialSpots = loadSavedSpots();
       const initialTheme = loadSavedTheme();
-      const initialProfile = loadSavedProfile();
+      // Always start in General conditions on launch; user can switch fishing type anytime
+      const initialProfile = { species: 'general', mode: 'bait' };
 
       const state = {
         spots: initialSpots,
         selectedSpotId: initialSpots[0]?.id || 'balboa',
         selectedDayIndex: 0,
         selectedPeriodKey: 'day',
+        activeTab: 'outlook',
         profile: initialProfile,
         detailsExpanded: true,
         editingSpotId: null,
@@ -2729,11 +2910,220 @@
 
       /* ==================== UI RENDERERS ==================== */
 
+      function getActiveFishingTypeDisplay() {
+        const spMeta = getSpeciesMeta(state.profile.species);
+        const modeLabel = state.profile.mode === 'lure' ? 'Lure' : 'Bait';
+        if (state.profile.species === 'general' && state.profile.mode === 'bait') {
+          return 'General Conditions';
+        }
+        return `${spMeta.label} • ${modeLabel}`;
+      }
+
+      function setActiveTab(tabId) {
+        const valid = ['outlook', 'details', 'setup'];
+        state.activeTab = valid.includes(tabId) ? tabId : 'outlook';
+        const viewMap = {
+          outlook: document.getElementById('tabViewOutlook'),
+          details: document.getElementById('tabViewDetails'),
+          setup: document.getElementById('tabViewSetup'),
+        };
+        Object.entries(viewMap).forEach(([k, el]) => {
+          if (el) el.classList.toggle('hidden', k !== state.activeTab);
+        });
+        document.querySelectorAll('[data-main-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-main-tab') === state.activeTab);
+        });
+        if (state.activeTab === 'setup') {
+          renderSetupPreview();
+        }
+      }
+
+      function renderSetupPreview() {
+        const sumEl = document.getElementById('setupSpotsSummary');
+        const listEl = document.getElementById('setupSpotsPreviewList');
+        if (sumEl) {
+          sumEl.textContent = `${state.spots.length} saved beach${state.spots.length === 1 ? '' : 'es'} • add, edit, or reorder`;
+        }
+        if (listEl) {
+          listEl.innerHTML = state.spots.map(s => `
+            <span class="rounded-full t-subcard px-3 py-1 text-[12px] font-medium t-text">${s.name}</span>
+          `).join('');
+        }
+      }
+
+      function openFishingTypeModal() {
+        renderSpeciesAndModeBar();
+        const m = document.getElementById('fishingTypeModal');
+        if (m) m.classList.remove('hidden');
+      }
+
+      function closeFishingTypeModal() {
+        const m = document.getElementById('fishingTypeModal');
+        if (m) m.classList.add('hidden');
+      }
+
+      function getWavePowerRating(kj) {
+        if (kj <= 260) return { label: 'Clean', cls: 'tier-great' };
+        if (kj <= 480) return { label: 'Good', cls: 'tier-good' };
+        if (kj <= 720) return { label: 'Moderate', cls: 'tier-below' };
+        return { label: 'Heavy', cls: 'tier-rough' };
+      }
+
+      function openQuickSpecPopup(spotId, dayIdx) {
+        state.selectedSpotId = spotId;
+        state.selectedDayIndex = dayIdx;
+        renderDashboard();
+
+        const spot = state.spots.find(s => s.id === spotId) || state.spots[0];
+        const forecast = state.spotData[spot.id];
+        const day = forecast?.days?.[dayIdx];
+        if (!day) return;
+
+        const meta = getTierMeta(day.overallTier || 'average');
+        const parts = formatDayPillParts(day.date, dayIdx);
+
+        const slots = Array.isArray(day.hourlySlots) ? day.hourlySlots : [];
+        const peakSwellSlot = slots.reduce((b, c) => (!b || c.swellFt > b.swellFt ? c : b), null);
+        const peakEnergySlot = slots.reduce((b, c) => (!b || c.energyKj > b.energyKj ? c : b), null);
+
+        const swellAvgStr = `${(day.avgSwell || 0).toFixed(1)} ft`;
+        const swellPeakStr = peakSwellSlot && day.maxSwell > (day.avgSwell + 0.15)
+          ? `Up to ${day.maxSwell.toFixed(1)} ft at ${peakSwellSlot.time12}`
+          : `Peak ${day.maxSwell.toFixed(1)} ft`;
+
+        const periodVal = day.avgPeriodSec || day.periodSec || 0;
+        const energyAvg = Math.round(day.avgEnergy || 0);
+        const energyMax = Math.round(day.maxEnergy || 0);
+        const pwrMeta = getWavePowerRating(energyAvg);
+        const energyPeakStr = peakEnergySlot && energyMax > energyAvg + 15
+          ? `Up to ${energyMax} kJ at ${peakEnergySlot.time12}`
+          : `Peak ${energyMax} kJ`;
+
+        const windAvg = Math.round(day.avgWindMph || 0);
+        const windAm = Math.round(day.amWind?.mph ?? windAvg);
+        const windPm = Math.round(day.pmWind?.mph ?? windAvg);
+
+        const sstStr = day.avgSstF !== null && day.avgSstF !== undefined ? `${day.avgSstF.toFixed(1)}°F` : '--';
+        const pressStr = day.avgPressureInHg !== null && day.avgPressureInHg !== undefined ? `${day.avgPressureInHg.toFixed(2)} in` : '--';
+        const moonStr = day.lunar?.name || '--';
+        const weatherStr = day.skyCondition || '--';
+        const daylightStr = `${day.sunrise12 || '--'} – ${day.sunset12 || '--'}`;
+        const bestWinStr = day.winningTide?.windowLabel && day.winningTide.windowLabel !== '—'
+          ? `Best ${day.winningTide.windowLabel}`
+          : '';
+
+        const body = document.getElementById('quickSpecBody');
+        body.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-3.5">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="quickSpecTitle" class="truncate text-[20px] font-semibold t-text leading-tight">${spot.name}</h2>
+                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${meta.badgeClass}">${day.score ?? '--'} • ${meta.short}</span>
+              </div>
+              <p class="mt-0.5 text-[12px] t-muted">${parts.fullLabel} • ${getActiveFishingTypeDisplay()}</p>
+            </div>
+            <button id="closeQuickSpecBtn" type="button" aria-label="Close quick details" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full t-subcard text-sm font-semibold t-muted active:opacity-80">✕</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Weather</div>
+              <div class="mt-1 text-[15px] font-semibold t-text">${weatherStr}</div>
+            </div>
+
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Water Temp</div>
+              <div class="mt-1 text-[15px] font-semibold t-text">${sstStr}</div>
+            </div>
+
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Wind</div>
+              <div class="mt-1 text-[15px] font-semibold t-text">${windAvg} mph</div>
+              <div class="mt-1 flex items-center gap-2 text-[11px] t-muted">
+                <span>AM <strong class="font-semibold t-text">${windAm}</strong></span>
+                <span>•</span>
+                <span>PM <strong class="font-semibold t-text">${windPm}</strong></span>
+              </div>
+            </div>
+
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Pressure</div>
+              <div class="mt-1 text-[15px] font-semibold t-text">${pressStr}</div>
+            </div>
+
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Swell Height</div>
+              <div class="mt-1 text-[15px] font-semibold t-text">${swellAvgStr}</div>
+              <div class="mt-0.5 text-[11px] t-muted">${swellPeakStr}</div>
+            </div>
+
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Swell Period</div>
+              <div class="mt-1 text-[15px] font-semibold t-text">${periodVal.toFixed(1)} sec</div>
+            </div>
+
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Wave Power</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <span class="text-[15px] font-semibold t-text">${energyAvg} kJ</span>
+                <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${pwrMeta.cls}">${pwrMeta.label}</span>
+              </div>
+              <div class="mt-0.5 text-[11px] t-muted">${energyPeakStr}</div>
+            </div>
+
+            <div class="t-subcard p-3">
+              <div class="text-[11px] font-medium t-muted">Moon Phase</div>
+              <div class="mt-1 text-[15px] font-semibold t-text">${moonStr}</div>
+            </div>
+
+            <div class="t-subcard p-3 col-span-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-medium t-muted">Daylight Hours</div>
+                <div class="mt-0.5 text-[15px] font-semibold t-text">${daylightStr}</div>
+              </div>
+              ${bestWinStr ? `<span class="text-[12px] font-medium t-sky">${bestWinStr}</span>` : ''}
+            </div>
+          </div>
+
+          <button
+            id="quickSpecGoDetailsBtn"
+            type="button"
+            class="mt-4 w-full min-h-[46px] rounded-full text-[14px] font-semibold text-white transition active:opacity-85"
+            style="background: var(--app-accent);"
+          >
+            Open Full Details &amp; Tide Chart
+          </button>
+        `;
+
+        document.getElementById('quickSpecModal').classList.remove('hidden');
+
+        document.getElementById('closeQuickSpecBtn').addEventListener('click', closeQuickSpecPopup);
+        document.getElementById('quickSpecGoDetailsBtn').addEventListener('click', () => {
+          closeQuickSpecPopup();
+          state.detailsExpanded = true;
+          setActiveTab('details');
+          renderDashboard();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      function closeQuickSpecPopup() {
+        const m = document.getElementById('quickSpecModal');
+        if (m) m.classList.add('hidden');
+      }
+
       function renderSpeciesAndModeBar() {
         const ribbon = document.getElementById('speciesRibbon');
         const lureBtn = document.getElementById('modeLureBtn');
         const baitBtn = document.getElementById('modeBaitBtn');
         const rulesSpeciesEl = document.getElementById('rulesSpeciesNote');
+        const pillLabel = document.getElementById('activeFishingTypeLabel');
+        const detailsPillLabel = document.getElementById('detailsFishingTypeLabel');
+        const sheetSummary = document.getElementById('fishingTypeSummaryCard');
+
+        const displayStr = getActiveFishingTypeDisplay();
+        if (pillLabel) pillLabel.textContent = displayStr;
+        if (detailsPillLabel) detailsPillLabel.textContent = displayStr;
 
         if (ribbon) {
           ribbon.innerHTML = SPECIES_PROFILES.map(sp => {
@@ -2742,11 +3132,12 @@
               <button
                 type="button"
                 data-species-id="${sp.id}"
-                class="snap-item shrink-0 inline-flex items-center gap-1 min-h-[38px] rounded-full px-3.5 py-1.5 text-[12px] font-medium transition active:opacity-80 ${
-                  isSel ? 'm3-chip-active' : 'm3-chip-idle'
+                class="flex items-center justify-between min-h-[44px] rounded-2xl px-3.5 py-2 text-[13px] font-medium transition active:opacity-80 ${
+                  isSel ? 'm3-chip-active font-semibold' : 'm3-chip-idle'
                 }"
               >
-                ${isSel ? '<span aria-hidden="true">✓</span>' : ''}<span>${sp.label}</span>
+                <span>${sp.label}</span>
+                ${isSel ? '<span aria-hidden="true">✓</span>' : ''}
               </button>
             `;
           }).join('');
@@ -2759,7 +3150,6 @@
               saveProfileToStorage(state.profile);
               rescoreAllSpotsInMemory();
               renderDashboard();
-              btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             });
           });
         }
@@ -2767,18 +3157,18 @@
         const isLure = state.profile.mode === 'lure';
         if (lureBtn && baitBtn) {
           lureBtn.className = isLure
-            ? 'min-h-[36px] px-3 py-1.5 transition m3-seg-active font-semibold'
-            : 'min-h-[36px] px-3 py-1.5 transition m3-seg-idle font-medium';
+            ? 'min-h-[44px] rounded-full px-3 py-2 transition m3-seg-active font-semibold'
+            : 'min-h-[44px] rounded-full px-3 py-2 transition m3-seg-idle font-medium';
           baitBtn.className = !isLure
-            ? 'min-h-[36px] px-3 py-1.5 transition m3-seg-active font-semibold'
-            : 'min-h-[36px] px-3 py-1.5 transition m3-seg-idle font-medium';
+            ? 'min-h-[44px] rounded-full px-3 py-2 transition m3-seg-active font-semibold'
+            : 'min-h-[44px] rounded-full px-3 py-2 transition m3-seg-idle font-medium';
         }
 
-        if (rulesSpeciesEl) {
-          const spMeta = getSpeciesMeta(state.profile.species);
-          const modeLabel = isLure ? 'Lure' : 'Bait';
-          rulesSpeciesEl.innerHTML = `<strong class="t-text">Active Profile (${spMeta.fullName} • ${modeLabel}):</strong> ${spMeta.summary}`;
-        }
+        const spMeta = getSpeciesMeta(state.profile.species);
+        const modeLabel = isLure ? 'Lure' : 'Bait';
+        const summaryHtml = `<strong class="t-text">Active Profile (${spMeta.fullName} • ${modeLabel}):</strong> ${spMeta.summary}`;
+        if (rulesSpeciesEl) rulesSpeciesEl.innerHTML = summaryHtml;
+        if (sheetSummary) sheetSummary.innerHTML = summaryHtml;
       }
 
       /**
@@ -2962,15 +3352,14 @@
         wrapper.querySelectorAll('[data-col-day]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.selectedDayIndex = parseInt(btn.getAttribute('data-col-day'), 10);
-            state.detailsExpanded = true;
             renderDashboard();
           });
         });
 
         wrapper.querySelectorAll('[data-matrix-spot]').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.selectedSpotId = btn.getAttribute('data-matrix-spot');
-            renderDashboard();
+            const spotId = btn.getAttribute('data-matrix-spot');
+            openQuickSpecPopup(spotId, state.selectedDayIndex);
           });
         });
 
@@ -2978,14 +3367,7 @@
           btn.addEventListener('click', () => {
             const clickedSpot = btn.getAttribute('data-cell-spot');
             const clickedDay = parseInt(btn.getAttribute('data-cell-day'), 10);
-            if (state.selectedSpotId === clickedSpot && state.selectedDayIndex === clickedDay) {
-              state.detailsExpanded = !state.detailsExpanded;
-            } else {
-              state.selectedSpotId = clickedSpot;
-              state.selectedDayIndex = clickedDay;
-              state.detailsExpanded = true;
-            }
-            renderDashboard();
+            openQuickSpecPopup(clickedSpot, clickedDay);
           });
         });
       }
@@ -3663,6 +4045,7 @@
         renderMatrixComparison();
         renderLocationRibbon();
         renderFocusedLocationSection(spot, spotForecast, activeDay);
+        renderSetupPreview();
       }
 
       
@@ -4171,10 +4554,36 @@
           renderDashboard();
         });
 
-        // Bottom bar Rules toggle
+        // Setup Rules collapsible toggle
         document.getElementById('rulesToggleBtn').addEventListener('click', () => {
-          document.getElementById('rulesDrawer').classList.toggle('hidden');
+          const drawer = document.getElementById('rulesDrawer');
+          const lbl = document.getElementById('rulesToggleLabel');
+          drawer.classList.toggle('hidden');
+          if (lbl) lbl.textContent = drawer.classList.contains('hidden') ? 'Show' : 'Hide';
         });
+
+        // Option B: 3-Tab Material 3 Bottom Navigation
+        document.querySelectorAll('[data-main-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setActiveTab(btn.getAttribute('data-main-tab'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Fishing Type & Species Bottom Sheet triggers
+        document.getElementById('openFishingTypeSheetBtn').addEventListener('click', openFishingTypeModal);
+        document.getElementById('detailsFishingTypeBtn').addEventListener('click', openFishingTypeModal);
+        document.getElementById('closeFishingTypeModalBtn').addEventListener('click', closeFishingTypeModal);
+        document.getElementById('fishingTypeModal').addEventListener('click', e => {
+          if (e.target.id === 'fishingTypeModal') closeFishingTypeModal();
+        });
+
+        // Quick Specifics Bottom Sheet backdrop close
+        document.getElementById('quickSpecModal').addEventListener('click', e => {
+          if (e.target.id === 'quickSpecModal') closeQuickSpecPopup();
+        });
+
+        setActiveTab(state.activeTab);
 
 
 
