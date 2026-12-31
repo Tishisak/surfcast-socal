@@ -2936,14 +2936,13 @@
                       data-cell-spot="${spot.id}"
                       data-cell-day="${dayIdx}"
                       style="width: ${colW}px;"
-                      aria-label="${spot.name} ${dayObj.date} score ${dayObj.score ?? '--'} (${dayMeta.short}) swell ${dayObj.swellRangeCompact} ft"
+                      aria-label="${spot.name} ${dayObj.date} score ${dayObj.score ?? '--'} (${dayMeta.short})"
                       class="shrink-0 flex flex-col items-center justify-center rounded-xl py-1.5 px-1 transition active:scale-95 ${
                         isActiveCell ? 'bg-sky-500/15 ring-1 ring-sky-400/70' : 'hover:bg-white/[0.04]'
                       }"
                     >
-                      <div class="flex items-baseline justify-center gap-1 leading-none">
-                        <span class="text-[13px] font-semibold tracking-tight ${dayMeta.textClass}">${dayObj.score ?? '--'}</span>
-                        <span class="text-[11px] font-medium t-muted">${dayObj.swellRangeCompact}'</span>
+                      <div class="flex items-baseline justify-center leading-none">
+                        <span class="text-[14px] font-semibold tracking-tight ${dayMeta.textClass}">${dayObj.score ?? '--'}</span>
                       </div>
                       <div class="mt-1.5 flex items-center justify-center gap-[3px]" title="${pTooltip}">
                         <span class="h-[5px] w-[11px] rounded-full seg-${p.morning}"></span>
@@ -3075,9 +3074,8 @@
             >
               <div class="text-[12px] font-semibold t-text">${dParts.topLabel}</div>
               <div class="text-[11px] t-muted">${dParts.dateLabel}</div>
-              <div class="mt-1 flex items-baseline justify-center gap-1">
-                <span class="text-[13px] font-semibold ${dMeta.textClass}">${day.score ?? '--'}</span>
-                <span class="text-[11px] font-medium t-muted">${day.swellRangeCompact || day.maxSwell.toFixed(1)}'</span>
+              <div class="mt-1 flex items-baseline justify-center">
+                <span class="text-[14px] font-semibold ${dMeta.textClass}">${day.score ?? '--'}</span>
               </div>
               <div class="mt-1.5 flex items-center justify-center gap-[3px]" title="${day.periods ? `AM ${day.periods.morning.score} • Mid ${day.periods.midday.score} • PM ${day.periods.eod.score}` : 'Morning / Midday / End of Day'}">
                 <span class="h-[4.5px] w-[11px] rounded-full seg-${(day.periodTiers && day.periodTiers.morning) || day.overallTier}"></span>
